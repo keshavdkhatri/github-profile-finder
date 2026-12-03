@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Profile Finder</title>
+    <link rel="stylesheet" href="{% static 'finder/style.css' %}">
+</head>
+<body>
+    <main class="container">
+        <h1>GitHub Profile Finder</h1>
+        <p class="subtitle">Search any GitHub username to view profile stats and public repositories.</p>
+
+        <form method="GET" action="" class="search-form">
+            <input
+                type="text"
+                name="username"
+                value="{{ username }}"
+                placeholder="Enter GitHub username (e.g., octocat)"
+                required
+            >
+            <button type="submit">Search</button>
+        </form>
+
+        {% if error %}
+            <div class="error-box">{{ error }}</div>
+        {% endif %}
+
+        {% if profile %}
+            <section class="profile-card">
+                <img
+                    src="{{ profile.avatar_url }}"
+                    alt="{{ profile.login }}'s avatar"
+                    class="avatar"
+                >
+                <div class="profile-info">
+                    <h2>{{ profile.name|default:profile.login }}</h2>
+                    <p class="handle">@{{ profile.login }}</p>
+                    {% if profile.bio %}
+                        <p class="bio">{{ profile.bio }}</p>
+                    {% endif %}
+                    <p class="meta">
+                        {% if profile.location %}<span>{{ profile.location }}</span>{% endif %}
+                        {% if profile.company %}<span>{{ profile.company }}</span>{% endif %}
+                        <a href="{{ profile.html_url }}" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+                    </p>
+
+                    <div class="stats">
+                        <div><strong>{{ profile.public_repos }}</strong><span>Repos</span></div>
+                        <div><strong>{{ profile.followers }}</strong><span>Followers</span></div>
+                        <div><strong>{{ profile.following }}</strong><span>Following</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="repos-section">
+                <h3>Public Repositories ({{ repos|length }})</h3>
+                {% if repos %}
+                    <div class="repo-list">
+                        {% for repo in repos %}
+                            <article class="repo-card">
+                                <div class="repo-header">
+                                    <a href="{{ repo.html_url }}" target="_blank" rel="noopener noreferrer" class="repo-name">
+                                        {{ repo.name }}
+                                    </a>
+                                    <span class="repo-lang">{{ repo.language|default:"N/A" }}</span>
+                                </div>
+                                <p class="repo-desc">{{ repo.description|default:"No description provided." }}</p>
+                                <div class="repo-meta">
+                                    <span>Stars: {{ repo.stargazers_count }}</span>
+                                    <span>Forks: {{ repo.forks_count }}</span>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-msg">No public repositories found.</p>
+                {% endif %}
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>
